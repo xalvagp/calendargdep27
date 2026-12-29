@@ -13,6 +13,9 @@ losslessly. No Pillow, no ImageMagick, nothing to install.
 - Python 3.8+
 - No third-party libraries.
 
+The calendar generator itself has no dependencies. The optional web dashboard
+needs Pillow and, for iPhone HEIC files, pillow-heif; see `DASHBOARD.md`.
+
 ## Directory structure
 
 ```
@@ -21,12 +24,18 @@ calendargdep27/
 ├── especiales.json          # optional: special days (else the built-in list)
 ├── imagenes_special_days/   # images for the special days
 ├── imagenes_ejemplo/        # placeholder photos, used when pics/ is empty
+├── dashboard/               # web app: upload, selection, captions, PDFs
+├── deploy/                  # systemd user unit for the dashboard
+├── tests/                   # dashboard tests
+├── requirements-dashboard.txt  # Pillow + pillow-heif for the web app
 ├── pics/
 │   └── YYYY/
 │       ├── Enero.jpg        # one image per month, Spanish month name
 │       ├── Febrero.tif
 │       ├── titles.txt       # optional: 12 lines, one caption per month
 │       └── manifest.txt     # which photo is assigned to which month
+├── subidas/YYYY/            # dashboard uploads (not versioned)
+├── .dashboard/              # local state/users/thumbnails (not versioned)
 └── calendarios_pdf/         # output
 ```
 
@@ -43,12 +52,31 @@ calendargdep27/
 ```bash
 python3 generate_calendars.py              # current year
 python3 generate_calendars.py 2027         # specific year
-python3 generate_calendars.py 2027 --combined   # also one 12-page PDF
+python3 generate_calendars.py 2027 --combined   # one 12-page PDF instead of the monthly files
 python3 generate_calendars.py 2027 --out salida/
 ```
 
-Output: `calendarios_pdf/calendario-YYYY.pdf` (or one file per month with
-`--combined` off), 12 pages, A3 (297 x 420 mm).
+Output: 12 files `calendarios_pdf/<Mes>.pdf`, or with `--combined` one
+`calendarios_pdf/calendario-YYYY.pdf`, A3 (297 x 420 mm). The web dashboard runs
+both modes so that a year is produced as 12 monthly files plus the combined PDF.
+
+## Web dashboard
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dashboard.txt
+.venv/bin/python -m dashboard --host 0.0.0.0 --port 8000
+```
+
+This starts the small local web app used to collect the photos from Marta,
+Clara, Naná and Salva. It has per-person PIN logins, candidate uploads per
+month, cover selection, captions, quality hints, and one-click generation of
+the monthly and combined PDFs. Existing photos in `pics/2027/` are imported as
+candidates on first start, and the first launch prints the initial PINs.
+
+The dashboard uses the project `.venv/` in this checkout. See
+[DASHBOARD.md](DASHBOARD.md) for the complete Spanish guide: users and PINs,
+data locations, backups, network access, systemd, and tests.
 
 ## Images
 
@@ -69,7 +97,8 @@ flags anything under 300.
 
 ## titles.txt
 
-Twelve lines, one caption per month, placed in a white chip on the photo:
+Twelve lines, one caption per month, placed in a white chip on the photo (an
+empty line means that month has no caption):
 
 ```
 Churros con la abuela
@@ -78,7 +107,7 @@ Tarraco
 ```
 
 If the file is missing or does not have exactly 12 lines, the pages are
-generated without a caption (no stale titles are inherited from another year).
+generated without captions (no stale titles are inherited from another year).
 
 ## especiales.json
 

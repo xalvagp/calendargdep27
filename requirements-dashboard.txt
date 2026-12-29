@@ -1,0 +1,4 @@
+# Solo para el dashboard web. El generador de PDFs (generate_calendars.py)
+# sigue sin dependencias externas.
+Pillow>=9.5
+pillow-heif>=0.13

@@ -1,0 +1,14 @@
+[Unit]
+Description=Dashboard de fotos del calendario 2027
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/calendargdep27
+ExecStart=%h/calendargdep27/.venv/bin/python -m dashboard --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

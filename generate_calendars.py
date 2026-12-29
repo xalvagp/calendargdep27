@@ -9,14 +9,14 @@ Uso:
     python3 generate_calendars.py            # año actual
     python3 generate_calendars.py 2027
     python3 generate_calendars.py 2027 --out salida/
-    python3 generate_calendars.py 2027 --combined   # además, un PDF de 12 páginas
+    python3 generate_calendars.py 2027 --combined   # un solo PDF de 12 páginas
 
 Estructura esperada:
     pics/AAAA/Enero.jpg|.tif|.png ... + titles.txt (12 líneas, opcional)
     imagenes_special_days/*.jpg
     especiales.json (opcional; si no está, se usa la lista de abajo)
 
-Salida: calendarios_pdf/<Mes>.pdf (y calendario-AAAA.pdf con --combined).
+Salida: calendarios_pdf/<Mes>.pdf, o calendario-AAAA.pdf con --combined.
 """
 import argparse
 import calendar
@@ -357,6 +357,8 @@ def render_month(doc, parent, year, month, photo, title, specials, fonts, xobjs)
                % (CONTENT_X0 * MM, MONTH_BAND_Y0 * MM, CONTENT_W * MM, MONTH_BAND * MM))
     ops.append('q /GS2 gs 0.55 0.55 0.55 rg %.3f %.3f %.3f %.1f re f Q'
                % (CONTENT_X0 * MM, MONTH_BAND_Y0 * MM, CONTENT_W * MM, 0.9))
+    # Año calendario
+    ops.append(msg(str(year), CONTENT_X0, MONTH_BAND_Y0 + 7.0, 20, True, 'left'))
     ops.append(msg(MESES[month - 1], PAGE_W / 2.0, MONTH_BAND_Y0 + 7.0, 27, True, 'center'))
 
     for i, d in enumerate(DIAS):
@@ -439,7 +441,10 @@ def load_titles(year):
     p = os.path.join('pics', str(year), 'titles.txt')
     if os.path.exists(p):
         with open(p, encoding='utf-8') as f:
-            lines = [l.strip() for l in f if l.strip()]
+            # Se conservan las líneas vacías: un mes sin pie de foto es válido.
+            lines = [l.strip() for l in f.read().splitlines()]
+        while len(lines) > 12 and not lines[-1]:
+            lines.pop()
         if len(lines) == 12:
             return lines
         print('AVISO: %s debe tener 12 lineas (tiene %d); sin titulos.' % (p, len(lines)))

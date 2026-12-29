@@ -28,3 +28,8 @@ __pycache__/
 
 # Montajes de selección de fotos (se regeneran)
 /seleccion_*.jpg
+
+# Dashboard: estado, usuarios, miniaturas y fotos subidas (nunca en git)
+/.dashboard/
+/subidas/
+/.venv/
